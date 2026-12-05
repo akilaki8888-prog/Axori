@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#172b55">
+<title>AXORI — Block Obby</title>
+<style>
+:root{--navy:#172b55;--blue:#2875e8;--sky:#dcecff;--ink:#17233d;--muted:#71809a}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,Arial,sans-serif;background:#f3f6fb;color:var(--ink)}
+header{height:62px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.logo{font-size:24px;font-weight:950;letter-spacing:2px}.logo span{color:#7ebaff}
+.stats{font-weight:750;background:#ffffff1c;padding:8px 12px;border-radius:20px}
+main{max-width:1000px;margin:auto;padding:16px}
+.panel{background:white;border:1px solid #e2e9f4;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 5px 18px #18325b0b}
+h1,h2,p{margin-top:0}h1{font-size:clamp(25px,5vw,40px);margin-bottom:6px}p{color:var(--muted)}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--blue);color:white;font-weight:750;font-size:14px;cursor:pointer}
+button.secondary{background:#eaf1ff;color:#205bb5}button.dark{background:var(--navy)}button:disabled{opacity:.5}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#gameWrap{position:relative;background:linear-gradient(#8ed0ff 0%,#d9f1ff 72%,#b4e2a2 72%,#8bc77c 100%);border-radius:14px;overflow:hidden;border:1px solid #cbd9eb}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;background:#10204488;color:white;text-align:center;padding:20px}
+#overlay .box{background:#172b55ed;padding:22px;border-radius:16px;max-width:360px}
+#overlay p{color:#e1ebff}
+.controls{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+.controls button{min-width:76px;min-height:54px;font-size:18px;touch-action:none}
+.hint{font-size:13px;color:var(--muted)}
+.avatar{width:44px;height:60px;display:inline-block;position:relative;vertical-align:middle;margin-right:8px}
+.avatar:before{content:"";position:absolute;top:0;left:11px;width:23px;height:23px;background:var(--skin,#e8b88f);border-radius:4px}
+.avatar:after{content:"";position:absolute;top:26px;left:5px;width:35px;height:20px;background:var(--shirt,#2875e8);border-radius:4px;box-shadow:8px 20px 0 -3px #25334e,-8px 20px 0 -3px #25334e}
+.choice{padding:9px 12px;border:2px solid #e1e8f2;border-radius:12px;background:white;color:var(--ink)}
+.choice.selected{border-color:var(--blue);background:#eff5ff}
+.hidden{display:none!important}
+footer{text-align:center;color:#8a96aa;padding:10px 16px 25px;font-size:12px}
+@media(min-width:700px){main{padding:24px}}
+</style>
+</head>
+<body>
+<header><div class="logo">AX<span>O</span>RI</div><div class="stats">🪙 <span id="coins">0</span> coins　·　Level <span id="level">1</span></div></header>
+<main>
+<section id="home" class="panel">
+  <h1>Welcome to AXORI</h1>
+  <p>Create. Play. Explore. Your first adventure starts here.</p>
+  <div class="row"><button id="playBtn">▶ Play Block Obby</button><button class="secondary" id="avatarBtn">Customize avatar</button><button class="secondary" id="resetBtn">Reset progress</button></div>
+</section>
+<section id="gamePanel" class="panel hidden">
+  <div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Block Obby</h2><span class="hint">Reach the green finish platform. Avoid the red blocks!</span></div><button class="secondary" id="exitBtn">Exit game</button></div>
+  <div id="gameWrap">
+    <canvas id="game" width="900" height="420" aria-label="AXORI Block Obby game"></canvas>
+    <div id="overlay"><div class="box"><h2 id="overlayTitle">Ready to play?</h2><p id="overlayText">Move with A/D or arrow keys. Jump with Space. On mobile, use the buttons below.</p><button id="startBtn">Start game</button></div></div>
+  </div>
+  <div class="controls"><button id="leftBtn" class="dark">◀</button><button id="jumpBtn">JUMP ▲</button><button id="rightBtn" class="dark">▶</button></div>
+  <p class="hint" style="margin:10px 0 0">Keyboard: ← → or A/D to move · Space to jump · Touch controls work on phones and tablets.</p>
+</section>
+<section id="avatarPanel" class="panel hidden">
+  <h2>Avatar Studio</h2><p>Choose your starter character colors.</p>
+  <div class="row"><span class="avatar" id="avatarPreview"></span><b>Your AXORI avatar</b></div>
+  <div class="row" style="margin-top:12px"><label>Skin <input id="skin" type="color" value="#e8b88f"></label><label>Shirt <input id="shirt" type="color" value="#2875e8"></label><button id="saveAvatar">Save avatar</button><button class="secondary" id="backHome">Back</button></div>
+</section>
+<section class="panel">
+  <h2>Coming to AXORI</h2>
+  <div class="row"><span class="choice">🧱 Build games</span><span class="choice">🛍 Marketplace</span><span class="choice">👥 Friends</span><span class="choice">🌐 Multiplayer</span></div>
+  <p class="hint" style="margin:12px 0 0">This starter file includes a playable offline obby and saves your coins and avatar on this device. Online accounts, publishing and multiplayer need a hosted backend and game servers.</p>
+</section>
+</main>
+<footer>AXORI is an independent original game project and is not affiliated with Roblox Corporation.</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let data={coins:0,level:1,skin:"#e8b88f",shirt:"#2875e8"};
+try{data={...data,...JSON.parse(localStorage.getItem("axoriSave")||"{}")}}catch{}
+function save(){localStorage.setItem("axoriSave",JSON.stringify(data));$("coins").textContent=data.coins;$("level").textContent=data.level}
+save();
+function show(which){$("gamePanel").classList.toggle("hidden",which!=="game");$("avatarPanel").classList.toggle("hidden",which!=="avatar")}
+$("playBtn").onclick=()=>{show("game");showOverlay("Ready to play?","Reach the green finish platform. Avoid the red blocks!","Start game")};
+$("avatarBtn").onclick=()=>{show("avatar");$("skin").value=data.skin;$("shirt").value=data.shirt;paintAvatar()};
+$("backHome").onclick=()=>show("home");$("exitBtn").onclick=()=>{stop();show("home")};
+$("saveAvatar").onclick=()=>{data.skin=$("skin").value;data.shirt=$("shirt").value;save();paintAvatar();alert("Avatar saved on this device!")};
+$("skin").oninput=paintAvatar;$("shirt").oninput=paintAvatar;
+function paintAvatar(){$("avatarPreview").style.setProperty("--skin",$("skin").value);$("avatarPreview").style.setProperty("--shirt",$("shirt").value)}
+$("resetBtn").onclick=()=>{if(confirm("Reset your local coins, level and avatar?")){data={coins:0,level:1,skin:"#e8b88f",shirt:"#2875e8"};save();paintAvatar()}};
+const canvas=$("game"),ctx=canvas.getContext("2d");
+const world={floor:350,finish:840,platforms:[{x:0,y:350,w:900,h:70},{x:185,y:295,w:95,h:16},{x:350,y:250,w:100,h:16},{x:530,y:300,w:95,h:16}],hazards:[{x:300,y:334,w:34,h:16},{x:475,y:334,w:38,h:16},{x:680,y:334,w:44,h:16}]};
+let player,keys={},running=false,raf=0,won=false;
+function resetGame(){player={x:45,y:300,w:28,h:42,vx:0,vy:0,onGround:false};won=false}
+function showOverlay(title,txt,button){$("overlayTitle").textContent=title;$("overlayText").textContent=txt;$("startBtn").textContent=button;$("overlay").classList.remove("hidden")}
+function hideOverlay(){$("overlay").classList.add("hidden")}
+function start(){stop();resetGame();running=true;hideOverlay();loop()}
+$("startBtn").onclick=start;
+function stop(){running=false;cancelAnimationFrame(raf)}
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function draw(){
+ctx.clearRect(0,0,900,420);
+ctx.fillStyle="#ffffff66";ctx.beginPath();ctx.arc(120,75,28,0,7);ctx.arc(150,75,20,0,7);ctx.fill();
+ctx.fillStyle="#8bc77c";ctx.fillRect(0,350,900,70);
+world.platforms.forEach(p=>{rect(p.x,p.y,p.w,p.h,"#3975b9");rect(p.x,p.y,p.w,5,"#79b9ff")});
+world.hazards.forEach(h=>{rect(h.x,h.y,h.w,h.h,"#e84b55");rect(h.x,h.y,h.w,4,"#ff9b9f")});
+rect(world.finish,290,12,60,"#249b60");rect(world.finish+12,290,35,23,"#249b60");
+if(player){rect(player.x,player.y,player.w,player.h,data.shirt);rect(player.x+3,player.y-18,22,18,data.skin);rect(player.x+8,player.y-11,3,3,"#17233d");rect(player.x+18,player.y-11,3,3,"#17233d")}
+ctx.fillStyle="#172b55";ctx.font="bold 16px system-ui";ctx.fillText("START",18,385);ctx.fillText("FINISH",817,275);
+}
+function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function loop(){
+if(!running)return;
+player.vx=(keys.left?-4.1:0)+(keys.right?4.1:0);player.x=Math.max(0,Math.min(860,player.x+player.vx));
+player.vy=Math.min(10,player.vy+.48);player.y+=player.vy;player.onGround=false;
+for(const p of world.platforms){if(overlap(player,p)&&player.vy>=0&&player.y+player.h-player.vy<=p.y+5){player.y=p.y-player.h;player.vy=0;player.onGround=true}}
+for(const h of world.hazards){if(overlap(player,h)){resetGame();break}}
+if(player.y>430){resetGame()}
+if(player.x+player.w>=world.finish){running=false;data.coins+=25;data.level++;save();showOverlay("Level complete! 🎉","You earned 25 AXORI Coins. Your progress is saved on this device.","Play again");}
+draw();if(running)raf=requestAnimationFrame(loop);
+}
+function jump(){if(running&&player&&player.onGround){player.vy=-10.5;player.onGround=false}}
+window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight"," ","ArrowUp"].includes(e.key))e.preventDefault();if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true;if(e.key===" "||e.key==="ArrowUp"||e.key.toLowerCase()==="w")jump()});
+window.addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false});
+function hold(id,key){const b=$(id);const on=e=>{e.preventDefault();keys[key]=true},off=e=>{e.preventDefault();keys[key]=false};b.addEventListener("pointerdown",on);["pointerup","pointercancel","pointerleave"].forEach(t=>b.addEventListener(t,off))}
+hold("leftBtn","left");hold("rightBtn","right");$("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();jump()});
+draw();paintAvatar();
+})();
+</script>
+</body>
+</html>
